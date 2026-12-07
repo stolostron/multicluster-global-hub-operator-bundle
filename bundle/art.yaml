@@ -1,0 +1,5 @@
+---
+external-images:
+- name: postgresql-16
+  search: "image-registry.openshift-image-registry.svc:5000/multicluster-global-hub/postgresql-16:latest"
+  replace: "registry.redhat.io/rhel8/postgresql-16:latest"

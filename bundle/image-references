@@ -1,0 +1,29 @@
+---
+kind: ImageStream
+apiVersion: image.openshift.io/v1
+spec:
+  tags:
+  - name: multicluster-globalhub-agent-rhel9
+    from:
+      kind: DockerImage
+      name: image-registry.openshift-image-registry.svc:5000/multicluster-global-hub/multicluster-globalhub-agent-rhel9:latest
+  - name: multicluster-globalhub-grafana-rhel9
+    from:
+      kind: DockerImage
+      name: image-registry.openshift-image-registry.svc:5000/multicluster-global-hub/multicluster-globalhub-grafana-rhel9:latest
+  - name: multicluster-globalhub-manager-rhel9
+    from:
+      kind: DockerImage
+      name: image-registry.openshift-image-registry.svc:5000/multicluster-global-hub/multicluster-globalhub-manager-rhel9:latest
+  - name: multicluster-globalhub-postgres-exporter-rhel9
+    from:
+      kind: DockerImage
+      name: image-registry.openshift-image-registry.svc:5000/multicluster-global-hub/multicluster-globalhub-postgres-exporter-rhel9:latest
+  - name: multicluster-globalhub-rhel9-operator
+    from:
+      kind: DockerImage
+      name: image-registry.openshift-image-registry.svc:5000/multicluster-global-hub/multicluster-globalhub-rhel9-operator:latest
+  - name: postgresql-16
+    from:
+      kind: DockerImage
+      name: image-registry.openshift-image-registry.svc:5000/multicluster-global-hub/postgresql-16:latest

@@ -34,29 +34,47 @@ if [ ! -f $csv_file ]; then
    exit 5
 fi
 
-# Append relatedImages to the CSV
-echo -e "  relatedImages:\n" \
-     " - name: multicluster-global-hub-manager\n" \
-     "   image: ${MULTICLUSTER_GLOBAL_HUB_MANAGER_IMAGE}\n" \
-     " - name: multicluster-global-hub-agent\n" \
-     "   image: ${MULTICLUSTER_GLOBAL_HUB_AGENT_IMAGE}\n" \
-     " - name: grafana\n" \
-     "   image: ${MULTICLUSTER_GLOBAL_HUB_GRAFANA_IMAGE}\n" \
-     " - name: postgres-exporter\n" \
-     "   image: ${MULTICLUSTER_GLOBAL_HUB_POSTGRES_EXPORTER_IMAGE}\n" \
-     " - name: postgresql\n" \
-     "   image: ${MULTICLUSTER_GLOBAL_HUB_POSTGRESQL_IMAGE}\n" \
-   >> "${csv_file}"
+PLACEHOLDER_PREFIX="image-registry.openshift-image-registry.svc:5000/multicluster-global-hub/"
 
-sed -i \
-   -e "s|quay.io/stolostron/multicluster-global-hub-operator:latest|${MULTICLUSTER_GLOBAL_HUB_OPERATOR_IMAGE}|g" \
-   -e "s|quay.io/stolostron/multicluster-global-hub-manager:latest|${MULTICLUSTER_GLOBAL_HUB_MANAGER_IMAGE}|g" \
-   -e "s|quay.io/stolostron/multicluster-global-hub-agent:latest|${MULTICLUSTER_GLOBAL_HUB_AGENT_IMAGE}|g" \
-   -e "s|quay.io/stolostron/grafana:2.12.0-SNAPSHOT-2024-09-03-21-11-25|${MULTICLUSTER_GLOBAL_HUB_GRAFANA_IMAGE}|g" \
-   -e "s|quay.io/prometheuscommunity/postgres-exporter:v0.15.0|${MULTICLUSTER_GLOBAL_HUB_POSTGRES_EXPORTER_IMAGE}|g" \
-   -e "s|quay.io/stolostron/postgresql-16:9.5-1732622748|${MULTICLUSTER_GLOBAL_HUB_POSTGRESQL_IMAGE}|g" \
-	"${csv_file}"
+# ART rebase writes registry.redhat.io pullspecs and leaves them in place.
+# A Konflux build of unrebased git still has either ART placeholders or the
+# original quay tags. Translate only those, and only once.
+if grep -q "${PLACEHOLDER_PREFIX}" "${csv_file}"; then
+  sed -i \
+    -e "s|${PLACEHOLDER_PREFIX}multicluster-globalhub-rhel9-operator:latest|${MULTICLUSTER_GLOBAL_HUB_OPERATOR_IMAGE}|g" \
+    -e "s|${PLACEHOLDER_PREFIX}multicluster-globalhub-manager-rhel9:latest|${MULTICLUSTER_GLOBAL_HUB_MANAGER_IMAGE}|g" \
+    -e "s|${PLACEHOLDER_PREFIX}multicluster-globalhub-agent-rhel9:latest|${MULTICLUSTER_GLOBAL_HUB_AGENT_IMAGE}|g" \
+    -e "s|${PLACEHOLDER_PREFIX}multicluster-globalhub-grafana-rhel9:latest|${MULTICLUSTER_GLOBAL_HUB_GRAFANA_IMAGE}|g" \
+    -e "s|${PLACEHOLDER_PREFIX}multicluster-globalhub-postgres-exporter-rhel9:latest|${MULTICLUSTER_GLOBAL_HUB_POSTGRES_EXPORTER_IMAGE}|g" \
+    -e "s|${PLACEHOLDER_PREFIX}postgresql-16:latest|${MULTICLUSTER_GLOBAL_HUB_POSTGRESQL_IMAGE}|g" \
+    "${csv_file}"
+elif grep -q "quay.io/stolostron/multicluster-global-hub-operator:latest" "${csv_file}"; then
+  sed -i \
+    -e "s|quay.io/stolostron/multicluster-global-hub-operator:latest|${MULTICLUSTER_GLOBAL_HUB_OPERATOR_IMAGE}|g" \
+    -e "s|quay.io/stolostron/multicluster-global-hub-manager:latest|${MULTICLUSTER_GLOBAL_HUB_MANAGER_IMAGE}|g" \
+    -e "s|quay.io/stolostron/multicluster-global-hub-agent:latest|${MULTICLUSTER_GLOBAL_HUB_AGENT_IMAGE}|g" \
+    -e "s|quay.io/stolostron/grafana:2.12.0-SNAPSHOT-2024-09-03-21-11-25|${MULTICLUSTER_GLOBAL_HUB_GRAFANA_IMAGE}|g" \
+    -e "s|quay.io/prometheuscommunity/postgres-exporter:v0.15.0|${MULTICLUSTER_GLOBAL_HUB_POSTGRES_EXPORTER_IMAGE}|g" \
+    -e "s|quay.io/stolostron/postgresql-16:9.5-1732622748|${MULTICLUSTER_GLOBAL_HUB_POSTGRESQL_IMAGE}|g" \
+    "${csv_file}"
+fi
+
+# Do not append a second block when ART or a previous run already wrote one.
+if ! grep -q '^  relatedImages:' "${csv_file}"; then
+  echo -e "  relatedImages:\n" \
+       " - name: multicluster-global-hub-manager\n" \
+       "   image: ${MULTICLUSTER_GLOBAL_HUB_MANAGER_IMAGE}\n" \
+       " - name: multicluster-global-hub-agent\n" \
+       "   image: ${MULTICLUSTER_GLOBAL_HUB_AGENT_IMAGE}\n" \
+       " - name: grafana\n" \
+       "   image: ${MULTICLUSTER_GLOBAL_HUB_GRAFANA_IMAGE}\n" \
+       " - name: postgres-exporter\n" \
+       "   image: ${MULTICLUSTER_GLOBAL_HUB_POSTGRES_EXPORTER_IMAGE}\n" \
+       " - name: postgresql\n" \
+       "   image: ${MULTICLUSTER_GLOBAL_HUB_POSTGRESQL_IMAGE}\n" \
+    >> "${csv_file}"
+fi
 
 sed -i -e "s|multicluster-global-hub-operator\\.v|multicluster-global-hub-operator-rh\\.v|g" "${csv_file}"
 sed -i -e "s|1.7.0-dev|1.7.0|g" "${csv_file}"
-sed -i -e "s|multicluster-global-hub-operator|multicluster-global-hub-operator-rh|g" "metadata/annotations.yaml"
+sed -i -e "s|^  operators.operatorframework.io.bundle.package.v1: multicluster-global-hub-operator$|  operators.operatorframework.io.bundle.package.v1: multicluster-global-hub-operator-rh|" "metadata/annotations.yaml"

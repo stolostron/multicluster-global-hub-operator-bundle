@@ -1,0 +1,5 @@
+packageName: multicluster-global-hub-operator-rh
+channels:
+- name: release-1.7
+  currentCSV: multicluster-global-hub-operator-rh.v1.7.5
+defaultChannel: release-1.7
