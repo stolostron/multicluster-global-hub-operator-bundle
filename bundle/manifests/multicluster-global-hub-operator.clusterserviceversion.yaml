@@ -1138,4 +1138,4 @@ spec:
   provider:
     name: Red Hat, Inc
     url: https://github.com/stolostron/multicluster-global-hub
-  version: 1.7.5
+  version: 1.7.6
